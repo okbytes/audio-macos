@@ -28,3 +28,7 @@ gh api repos/okbytes/audio-macos/contents/scripts/install.sh \
 ```
 
 Releases notarize with the App Store Connect Team API key in `~/.config/apple-notary/config`. Installing needs the GitHub CLI signed in (`gh auth login`).
+
+## License
+
+AGPL-3.0-or-later. See [LICENSE](LICENSE).
