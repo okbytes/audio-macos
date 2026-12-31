@@ -27,4 +27,4 @@ gh api repos/okbytes/audio-macos/contents/scripts/install.sh \
   -H "Accept: application/vnd.github.raw" | bash
 ```
 
-Releases notarize with the App Store Connect Team API key in `~/.config/apple-notary/config`. The repo is private, so installing needs `gh` signed in to an account that can read it.
+Releases notarize with the App Store Connect Team API key in `~/.config/apple-notary/config`. Installing needs the GitHub CLI signed in (`gh auth login`).
