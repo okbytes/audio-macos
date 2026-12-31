@@ -387,7 +387,7 @@ struct AudioApp: App {
                 }
         }
         .defaultSize(width: 1120, height: 720)
-        .windowToolbarStyle(.unified(showsTitle: app.showCompactTitle))
+        .windowToolbarStyle(.unified)
         .commands {
             AudioCommands(app: app, openMainWindow: { openWindow(id: "main") })
         }

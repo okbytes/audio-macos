@@ -45,7 +45,7 @@ struct PlayerAndLibraryTests {
         #expect(abs(restored.elapsed - 8) <= 0.25)
     }
 
-    @Test func libraryChangedKeepsDeletedOrphanAndFollowsRename() throws {
+    @Test func libraryChangedKeepsDeletedOrphanAndFollowsRename() async throws {
         let root = try TestFixtures.makeTempFolder()
         defer { try? FileManager.default.removeItem(at: root) }
         let (defaults, suite) = TestFixtures.makeIsolatedDefaults()
@@ -81,6 +81,18 @@ struct PlayerAndLibraryTests {
         player.next()
         #expect(player.current?.id == "Mix/2.wav")
         #expect(player.queue.map(\.id) == ["Mix/2.wav"])
+
+        // Once the whole playlist is deleted, moving on clears the player rather than leaving a dead track.
+        player.locate = { _ in nil }
+        player.setRepeatMode(.all)
+        try FileManager.default.removeItem(at: url2)
+        player.libraryChanged(to: [], allTracks: [])
+        #expect(player.current?.id == "Mix/2.wav")
+        player.next()
+        for _ in 0..<40 where player.current != nil {
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        #expect(player.current == nil)
     }
 
     @Test func libraryScansInPlaceTrashesDetectsMidScanChangesAndClearsWhenUnavailable() async throws {

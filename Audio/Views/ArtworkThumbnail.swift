@@ -69,22 +69,3 @@ struct ArtworkThumbnail: View {
         }
     }
 }
-
-/// Animated waveform marking the currently loaded track or playlist. Pauses automatically when
-/// playback is paused, the window is inactive, or Reduce Motion is enabled.
-struct NowPlayingIndicator: View {
-    let isPlaying: Bool
-    var tint: Color? = nil
-
-    @Environment(\.appearsActive) private var appearsActive
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        let animate = isPlaying && appearsActive && !reduceMotion
-        Image(systemName: "waveform")
-            .font(.system(size: 12, weight: .semibold))
-            .symbolEffect(.variableColor.iterative, options: .repeating, isActive: animate)
-            .foregroundStyle(tint ?? Color.accentColor)
-            .accessibilityLabel(isPlaying ? "Playing" : "Paused")
-    }
-}

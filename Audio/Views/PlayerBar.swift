@@ -30,7 +30,9 @@ struct PlayerBar: View {
     var body: some View {
         if let track = player.current {
             let isCompact = tier == .compact
-            let cornerRadius: CGFloat = isCompact ? 24 : 32
+            // A full capsule on one line; concentric rounded corners once it stacks to two.
+            let height: CGFloat = isCompact ? 84 : 60
+            let cornerRadius: CGFloat = isCompact ? 26 : height / 2
             let outerHorizontal: CGFloat = isCompact ? 12 : 20
             let outerBottom: CGFloat = isCompact ? 12 : 16
 
@@ -45,7 +47,7 @@ struct PlayerBar: View {
                 }
             }
             .frame(maxWidth: 760)
-            .frame(height: isCompact ? 84 : 72)
+            .frame(height: height)
             .glassEffect(.regular, in: .rect(cornerRadius: cornerRadius, style: .continuous))
             .padding(.horizontal, outerHorizontal)
             .padding(.bottom, outerBottom)
@@ -65,7 +67,8 @@ struct PlayerBar: View {
             inlineVolumeControl
                 .frame(width: 144, alignment: .trailing)
         }
-        .padding(.horizontal, 16)
+        .padding(.leading, 18)
+        .padding(.trailing, 22)
     }
 
     private func mediumLayout(track: Track) -> some View {
@@ -79,7 +82,8 @@ struct PlayerBar: View {
             volumePopoverButton(hitSize: 28)
                 .frame(width: 32, alignment: .trailing)
         }
-        .padding(.horizontal, 16)
+        .padding(.leading, 18)
+        .padding(.trailing, 22)
     }
 
     private func compactLayout(track: Track) -> some View {
@@ -157,17 +161,45 @@ struct PlayerBar: View {
         )
     }
 
-    // MARK: Center zone — Metadata & Scrubber (9 + 34 + 3 + 18 + 8 = 72 pt)
+    // MARK: Center zone — Artwork, Metadata & Scrubber
 
     private func centerBlock(track: Track) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            trackInfoButton(track: track)
-                .frame(height: 34)
+        HStack(spacing: 10) {
+            if track.hasArtwork && track.isDownloaded {
+                Button(action: onShowCurrentTrack) {
+                    ArtworkThumbnail(track: track, side: 42, cornerRadius: 8, debounceMilliseconds: 0)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHidden(true)
+            }
 
-            PlaybackScrubber(trackID: track.id, progress: player.progress, onSeek: player.seek(to:))
+            VStack(spacing: 2) {
+                trackTitleButton(track: track)
+                PlaybackScrubber(trackID: track.id, progress: player.progress, onSeek: player.seek(to:))
+            }
         }
-        .padding(.top, 9)
-        .padding(.bottom, 8)
+    }
+
+    /// Title and artist on one line, with the artist giving way first when space runs out.
+    private func trackTitleButton(track: Track) -> some View {
+        let detail = track.detail()
+        return Button(action: onShowCurrentTrack) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(track.title)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.primary)
+                    .layoutPriority(1)
+                if let detail {
+                    Text(detail)
+                        .font(.system(size: 12))
+                        .foregroundStyle(.primary.opacity(0.65))
+                }
+            }
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .modifier(CurrentTrackButton(track: track, detail: detail))
     }
 
     private func trackInfoButton(track: Track) -> some View {
@@ -187,7 +219,7 @@ struct PlayerBar: View {
                     if let detail {
                         Text(detail)
                             .font(.system(size: 12))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.primary.opacity(0.65))
                             .lineLimit(1)
                     }
                 }
@@ -195,11 +227,7 @@ struct PlayerBar: View {
             }
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .help("Show Current Track (⌘L)")
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(detail.map { "Now Playing, \(track.title), \($0)" } ?? "Now Playing, \(track.title)")
-        .accessibilityHint("Shows this track in your library")
+        .modifier(CurrentTrackButton(track: track, detail: detail))
     }
 
     // MARK: Right zone — App Volume (neutral monochrome tint matching the scrubber)
@@ -222,7 +250,7 @@ struct PlayerBar: View {
         } label: {
             Image(systemName: volumeSymbolName)
                 .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.primary.opacity(0.65))
                 .frame(width: hitSize, height: hitSize)
                 .contentShape(.circle)
         }
@@ -247,7 +275,7 @@ struct PlayerBar: View {
         Button(action: player.toggleMute) {
             Image(systemName: volumeSymbolName)
                 .font(.system(size: 13.5, weight: .medium))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.primary.opacity(0.65))
                 .frame(width: size, height: size)
                 .contentShape(.circle)
         }
@@ -274,6 +302,21 @@ struct PlayerBar: View {
             return "speaker.wave.2.fill"
         }
         return "speaker.wave.3.fill"
+    }
+}
+
+/// Shared help and VoiceOver description for the buttons that reveal the current track.
+private struct CurrentTrackButton: ViewModifier {
+    let track: Track
+    let detail: String?
+
+    func body(content: Content) -> some View {
+        content
+            .buttonStyle(.plain)
+            .help("Show Current Track (⌘L)")
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(detail.map { "Now Playing, \(track.title), \($0)" } ?? "Now Playing, \(track.title)")
+            .accessibilityHint("Shows this track in your library")
     }
 }
 
@@ -307,7 +350,7 @@ private struct TransportIconButton: View {
         }
         switch tone {
         case .primary: return AnyShapeStyle(.primary)
-        case .secondary: return AnyShapeStyle(.secondary)
+        case .secondary: return AnyShapeStyle(.primary.opacity(0.65))
         case .accent: return AnyShapeStyle(Color.accentColor)
         }
     }

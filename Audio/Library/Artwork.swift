@@ -2,6 +2,7 @@ import AVFoundation
 import AppKit
 import CoreGraphics
 import ImageIO
+import SwiftUI
 
 /// Caps concurrent cover-art decodes so fast scrolling through hundreds of large embedded covers
 /// does not spike memory footprint.
@@ -111,6 +112,40 @@ nonisolated enum Artwork {
             }
         }
         return firstImage.map { [$0] } ?? []
+    }
+
+    /// Averages covers down to a 4x2 grid of colors, laid out side by side, for a soft header wash.
+    static func washColors(from covers: [CGImage]) -> [Color] {
+        guard !covers.isEmpty else { return [] }
+        let (columns, rows) = (4, 2)
+        var pixels = [UInt8](repeating: 0, count: columns * rows * 4)
+        let drawn = pixels.withUnsafeMutableBytes { buffer in
+            guard
+                let context = CGContext(
+                    data: buffer.baseAddress,
+                    width: columns,
+                    height: rows,
+                    bitsPerComponent: 8,
+                    bytesPerRow: columns * 4,
+                    space: CGColorSpaceCreateDeviceRGB(),
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                )
+            else { return false }
+            context.interpolationQuality = .high
+            let width = CGFloat(columns) / CGFloat(covers.count)
+            for (index, cover) in covers.enumerated() {
+                context.draw(cover, in: CGRect(x: CGFloat(index) * width, y: 0, width: width, height: CGFloat(rows)))
+            }
+            return true
+        }
+        guard drawn else { return [] }
+        return stride(from: 0, to: pixels.count, by: 4).map { offset in
+            Color(
+                red: Double(pixels[offset]) / 255,
+                green: Double(pixels[offset + 1]) / 255,
+                blue: Double(pixels[offset + 2]) / 255
+            )
+        }
     }
 
     /// Decodes a single Now Playing image for system integration without filling the thumbnail cache.

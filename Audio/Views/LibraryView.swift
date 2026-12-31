@@ -11,7 +11,6 @@ struct LibraryView: View {
     @FocusState private var isSearchFocused: Bool
     @State private var isDropTargeted = false
     @State private var detailWidth: CGFloat = 860
-    @State private var bottomBarHeight: CGFloat = 0
     @State private var showLoadingIndicator = false
 
     var body: some View {
@@ -120,6 +119,7 @@ struct LibraryView: View {
                         .foregroundStyle(.secondary)
                     Text("Choose a Folder")
                         .font(.system(size: 22, weight: .semibold))
+                        .foregroundStyle(.primary)
                 }
             } description: {
                 Text("Drop a folder here or choose one in Finder. Audio plays your files where they are.")
@@ -128,7 +128,7 @@ struct LibraryView: View {
                 Button("Choose Folder…") {
                     app.chooseFolderPanel()
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .controlSize(.large)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -141,6 +141,7 @@ struct LibraryView: View {
         }
         .animation(.snappy, value: player.notice)
         .navigationTitle("Audio")
+        .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
     }
 
     // MARK: Split-View Library Shell
@@ -156,8 +157,10 @@ struct LibraryView: View {
                 .safeAreaBar(edge: .bottom, spacing: 0) {
                     bottomOverlay
                 }
-                .scrollEdgeEffectStyle(.soft, for: .bottom)
                 .navigationTitle(library.name(of: app.selectedDestination))
+                // The list header already shows the name, so the toolbar repeats it only once that scrolls
+                // away. Use the system title: a custom item loses the toolbar's frosted scroll edge.
+                .toolbar(removing: app.showCompactTitle ? nil : .title)
                 .toolbar {
                     ToolbarSpacer(.flexible)
                     DefaultToolbarItem(kind: .search, placement: .automatic)
@@ -189,13 +192,13 @@ struct LibraryView: View {
                     Button("Try Again") {
                         library.retryOpen()
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.glass)
                     .controlSize(.large)
 
                     Button("Choose Folder…") {
                         app.chooseFolderPanel()
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.glassProminent)
                     .controlSize(.large)
                 }
             }
@@ -212,13 +215,13 @@ struct LibraryView: View {
                     Button("Try Again") {
                         library.retryOpen()
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.glass)
                     .controlSize(.large)
 
                     Button("Choose Folder…") {
                         app.chooseFolderPanel()
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.glassProminent)
                     .controlSize(.large)
                 }
             }
@@ -238,155 +241,47 @@ struct LibraryView: View {
                     Button("Show in Finder") {
                         app.revealInFinder(url)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.glass)
                     .controlSize(.large)
                 }
             }
         } else if let playlist = app.currentPlaylist {
-            trackList(for: playlist)
-        }
-    }
-
-    private func trackList(for playlist: Playlist) -> some View {
-        @Bindable var app = app
-        let displayedTracks = app.filteredTracks
-        // Computed from the complete playlist so typing in Filter never shifts track titles.
-        let showsArtwork = playlist.hasArtwork
-        let showsTrackNumbers = !showsArtwork && !TrackRow.hasSequentialNumberPrefixes(playlist.tracks)
-        let usesWideDuration = playlist.tracks.contains { ($0.duration ?? 0) >= 3600 }
-        let numberLookup: [Track.ID: Int] =
-            showsTrackNumbers
-            ? Dictionary(
-                playlist.tracks.enumerated().map { ($1.id, $0 + 1) },
-                uniquingKeysWith: { first, _ in first }
-            )
-            : [:]
-        let horizontalMargin: CGFloat = detailWidth < 600 ? 16 : 28
-
-        return ScrollViewReader { proxy in
-            List(selection: $app.selectedTrackID) {
-                Section {
-                    PlaylistHeader(
-                        title: library.name(of: playlist.id),
-                        folderName: library.folderName,
-                        playlist: playlist,
-                        detailWidth: detailWidth,
-                        downloadProgress: library.playlistDownloads[playlist.id],
-                        onPlay: { app.playPlaylist(playlist.id) },
-                        onDownloadAll: { app.downloadPlaylist(playlist) },
-                        onTitleVisibilityChanged: { visible in
-                            app.showCompactTitle = !visible
-                        }
-                    )
-                    .listRowInsets(EdgeInsets())
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-                }
-
-                if displayedTracks.isEmpty && !app.searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    ContentUnavailableView.search(text: app.searchText)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 48)
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
-                } else {
-                    Section {
-                        ForEach(displayedTracks) { track in
-                            let isCurrent = player.current?.id == track.id
-                            TrackRow(
-                                track: track,
-                                trackNumber: showsTrackNumbers ? numberLookup[track.id] : nil,
-                                detail: track.detail(in: playlist.id),
-                                showsArtwork: showsArtwork,
-                                usesWideDuration: usesWideDuration,
-                                isCurrent: isCurrent,
-                                isPlaying: isCurrent && player.isPlaying,
-                                isDownloading: library.isDownloading(track.id),
-                                onPlayOrToggle: {
-                                    if isCurrent {
-                                        player.togglePlayPause()
-                                    } else {
-                                        app.play(track, in: playlist.id)
-                                    }
-                                },
-                                onDownload: {
-                                    app.downloadTrack(track)
-                                }
-                            )
-                            .id(track.id)
-                            .tag(track.id)
-                            .disabled(library.isTrashing(track))
-                            .listRowInsets(
-                                EdgeInsets(top: 0, leading: horizontalMargin, bottom: 0, trailing: horizontalMargin)
-                            )
-                        }
-                    }
-                }
-            }
-            .id(playlist.id)
-            .listStyle(.plain)
-            .contentMargins(.bottom, bottomBarHeight > 0 ? 12 : 0, for: .scrollContent)
-            .contextMenu(forSelectionType: Track.ID.self) { selectedIDs in
-                if let id = selectedIDs.first, let track = playlist.tracks.first(where: { $0.id == id }) {
-                    Button("Play", systemImage: "play.fill") {
-                        app.play(track, in: playlist.id)
-                    }
-                    if !track.isDownloaded && !library.isDownloading(track.id) {
-                        Button("Download", systemImage: "icloud.and.arrow.down") {
-                            app.downloadTrack(track)
-                        }
-                    }
-                    Button("Show in Finder", systemImage: "finder") {
-                        app.revealInFinder(track.url)
-                    }
-                    Divider()
-                    Button("Move to Trash…", systemImage: "trash", role: .destructive) {
-                        app.requestTrash(track)
-                    }
-                }
-            } primaryAction: { selectedIDs in
-                if let id = selectedIDs.first, let track = playlist.tracks.first(where: { $0.id == id }) {
-                    app.play(track, in: playlist.id)
-                }
-            }
-            .onChange(of: app.scrollToCurrentToken) { _, _ in
-                if let currentID = player.current?.id {
-                    withAnimation(.snappy) {
-                        proxy.scrollTo(currentID, anchor: .center)
-                    }
-                }
-            }
+            TrackListView(playlist: playlist, detailWidth: detailWidth)
+                .id(playlist.id)
         }
     }
 
     // MARK: Bottom Liquid Glass Overlay
 
+    /// One glass container so the notice and player bar share a sampling region and blend as they meet.
     private var bottomOverlay: some View {
-        VStack(spacing: 8) {
-            if let notice = player.notice {
-                NoticeView(message: notice)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-            }
-
-            if player.current != nil {
-                PlayerBar(availableWidth: detailWidth) {
-                    app.showCurrentTrack()
+        GlassEffectContainer(spacing: 8) {
+            VStack(spacing: 8) {
+                if let notice = player.notice {
+                    NoticeView(message: notice)
+                        .padding(.bottom, player.current == nil ? 16 : 0)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+
+                if player.current != nil {
+                    PlayerBar(availableWidth: detailWidth) {
+                        app.showCurrentTrack()
+                    }
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
             }
+            .frame(maxWidth: .infinity)
         }
-        .frame(maxWidth: .infinity)
         .animation(.snappy, value: player.notice)
         .animation(.snappy, value: player.current == nil)
-        // Measure the safe-area bar container directly: detailContent extends underneath macOS 27's
-        // floating Liquid Glass sidebar, whereas safeAreaBar reports the true usable detail width.
-        .onGeometryChange(for: CGSize.self) {
-            $0.size
-        } action: { size in
-            if size.width > 0 {
-                detailWidth = size.width
+        // Measure the safe-area bar container directly: detailContent extends underneath the
+        // Liquid Glass sidebar, whereas safeAreaBar reports the true usable detail width.
+        .onGeometryChange(for: CGFloat.self) {
+            $0.size.width
+        } action: { width in
+            if width > 0 {
+                detailWidth = width
             }
-            bottomBarHeight = size.height
         }
     }
 

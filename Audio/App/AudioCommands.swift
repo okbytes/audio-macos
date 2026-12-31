@@ -30,6 +30,8 @@ struct AudioCommands: Commands {
             .disabled(app.isCommandBlockedByInputOrAlert || app.selectedTrack == nil)
         }
 
+        SidebarCommands()
+
         CommandGroup(after: .sidebar) {
             Divider()
 

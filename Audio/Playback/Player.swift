@@ -732,6 +732,9 @@ final class Player {
         failuresInARow += 1
         if wantsToPlay, failuresInARow < queue.count, let next = trackIndex(after: index, automatic: false) {
             load(at: next, from: 0)
+        } else if queue.count == 1, queue[index].id == orphanID {
+            // The whole playlist was deleted and its last loaded track is gone too: nothing is left to play.
+            stop()
         } else {
             wantsToPlay = false
             failuresInARow = 0

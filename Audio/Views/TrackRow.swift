@@ -11,15 +11,16 @@ struct TrackRow: View {
     let usesWideDuration: Bool
     let isCurrent: Bool
     let isPlaying: Bool
+    /// Selected rows drop accent-colored content, which would vanish into the accent selection.
+    let isSelected: Bool
     let isDownloading: Bool
     let onPlayOrToggle: () -> Void
     let onDownload: () -> Void
 
-    @Environment(\.backgroundProminence) private var backgroundProminence
     @State private var isHovered = false
 
-    private var isEmphasized: Bool {
-        backgroundProminence == .increased
+    private var accent: Color {
+        isSelected ? .primary : .accentColor
     }
 
     private var leadingWidth: CGFloat {
@@ -27,8 +28,8 @@ struct TrackRow: View {
     }
 
     private var verticalPadding: CGFloat {
-        if showsArtwork { return 4 }
-        return detail == nil ? 5 : 4
+        if showsArtwork { return 5 }
+        return detail == nil ? 3 : 4
     }
 
     var body: some View {
@@ -39,7 +40,7 @@ struct TrackRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(track.title)
                     .font(.system(size: 13, weight: isCurrent ? .semibold : .regular))
-                    .foregroundStyle(isEmphasized ? .primary : (isCurrent ? Color.accentColor : .primary))
+                    .foregroundStyle(isCurrent ? accent : .primary)
                     .lineLimit(1)
 
                 if let detail {
@@ -48,9 +49,6 @@ struct TrackRow: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
-            }
-            .alignmentGuide(.listRowSeparatorLeading) { dimensions in
-                dimensions[.leading]
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -95,7 +93,7 @@ struct TrackRow: View {
                     Button(action: onPlayOrToggle) {
                         Image(systemName: isCurrent && isPlaying ? "pause.fill" : "play.fill")
                             .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(isEmphasized ? Color.primary : Color.accentColor)
+                            .foregroundStyle(accent)
                             .frame(width: leadingWidth, height: 26)
                             .contentShape(.rect)
                     }
@@ -117,12 +115,12 @@ struct TrackRow: View {
                 .controlSize(.small)
                 .accessibilityLabel("Downloading")
         } else if isCurrent {
-            NowPlayingIndicator(isPlaying: isPlaying, tint: isEmphasized ? .primary : Color.accentColor)
+            NowPlayingIndicator(isPlaying: isPlaying, tint: accent)
         } else if !track.isDownloaded {
             Button(action: onDownload) {
                 Image(systemName: "icloud.and.arrow.down")
                     .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(isEmphasized ? Color.primary : Color.accentColor)
+                    .foregroundStyle(accent)
                     .frame(width: 22, height: 22)
                     .contentShape(.rect)
             }

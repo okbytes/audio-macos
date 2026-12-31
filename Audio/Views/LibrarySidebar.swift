@@ -22,6 +22,7 @@ struct LibrarySidebar: View {
                 SidebarDestinationRow(
                     title: "All Tracks",
                     systemImage: "music.note.list",
+                    isSelected: app.selectedDestination == .all,
                     isCurrentPlaylist: player.playlistID == .all,
                     isPlaying: player.playlistID == .all && player.isPlaying
                 )
@@ -31,6 +32,7 @@ struct LibrarySidebar: View {
                     SidebarDestinationRow(
                         title: "Loose Files",
                         systemImage: "music.note",
+                        isSelected: app.selectedDestination == .loose,
                         isCurrentPlaylist: player.playlistID == .loose,
                         isPlaying: player.playlistID == .loose && player.isPlaying
                     )
@@ -45,6 +47,7 @@ struct LibrarySidebar: View {
                         SidebarDestinationRow(
                             title: name,
                             systemImage: "folder",
+                            isSelected: app.selectedDestination == playlist.id,
                             isCurrentPlaylist: player.playlistID == playlist.id,
                             isPlaying: player.playlistID == playlist.id && player.isPlaying
                         )
@@ -82,9 +85,6 @@ struct LibrarySidebar: View {
 
     private var folderFooter: some View {
         VStack(spacing: 0) {
-            Divider()
-                .opacity(0.6)
-
             Menu {
                 folderMenuItems
             } label: {
@@ -138,27 +138,35 @@ struct LibrarySidebar: View {
     }
 }
 
-/// Adapts its trailing playing indicator automatically against native sidebar selection prominence
-/// so it stays readable on active blue selection in both Light and Dark modes.
+/// Icons use the accent color except in the selected row, where they would vanish into the selection.
 private struct SidebarDestinationRow: View {
     let title: String
     let systemImage: String
+    let isSelected: Bool
     let isCurrentPlaylist: Bool
     let isPlaying: Bool
 
-    @Environment(\.backgroundProminence) private var backgroundProminence
+    private var iconStyle: Color {
+        isSelected ? .primary : .accentColor
+    }
 
     var body: some View {
         HStack(spacing: 8) {
-            Label(title, systemImage: systemImage)
-                .lineLimit(1)
+            Label {
+                Text(title)
+                    .lineLimit(1)
+            } icon: {
+                // The sidebar's automatic icon tint washes out against the glass, so set it here.
+                Image(systemName: systemImage)
+                    .foregroundStyle(iconStyle)
+            }
 
             Spacer(minLength: 4)
 
             if isCurrentPlaylist {
                 NowPlayingIndicator(
                     isPlaying: isPlaying,
-                    tint: backgroundProminence == .increased ? .primary : Color.accentColor
+                    tint: iconStyle
                 )
             }
         }
