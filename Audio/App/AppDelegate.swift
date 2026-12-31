@@ -27,6 +27,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 MainActor.assumeIsolated { self?.app.handleWake() }
             },
         ]
+        NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) { [weak self] event in
+            self?.steadySearchField(under: event)
+            return event
+        }
+    }
+
+    /// Clicking the toolbar search field makes its glass swell, which nudges the text and zooms in the focus
+    /// ring. SwiftUI can't turn that off, so do it on the glass itself just before the field sees the click.
+    private func steadySearchField(under event: NSEvent) {
+        var view = event.window?.contentView?.superview?.hitTest(event.locationInWindow)
+        var isInSearchField = false
+        while let current = view {
+            if current is NSSearchField {
+                isInSearchField = true
+            } else if isInSearchField, let glass = current as? NSGlassEffectView {
+                glass.effectIsInteractive = false
+                return
+            }
+            view = current.superview
+        }
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
