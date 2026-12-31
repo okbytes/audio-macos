@@ -232,11 +232,6 @@ final class Player {
         publishNowPlaying()
     }
 
-    func seek(by delta: TimeInterval) {
-        guard current != nil, progress.duration > 0 else { return }
-        seek(to: progress.elapsed + delta)
-    }
-
     func setVolume(_ newValue: Float) {
         let clamped = max(0, min(1, newValue))
         volume = clamped

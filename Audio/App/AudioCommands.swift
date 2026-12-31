@@ -83,18 +83,6 @@ struct AudioCommands: Commands {
             .keyboardShortcut(.rightArrow, modifiers: .command)
             .disabled(app.isCommandBlockedByInputOrAlert || !app.player.hasNext)
 
-            Button("Seek Backward 10 Seconds") {
-                app.player.seek(by: -10)
-            }
-            .keyboardShortcut(.leftArrow, modifiers: [.option, .command])
-            .disabled(app.isCommandBlockedByInputOrAlert || !app.player.hasTrack)
-
-            Button("Seek Forward 10 Seconds") {
-                app.player.seek(by: 10)
-            }
-            .keyboardShortcut(.rightArrow, modifiers: [.option, .command])
-            .disabled(app.isCommandBlockedByInputOrAlert || !app.player.hasTrack)
-
             Divider()
 
             Button("Increase Volume") {
