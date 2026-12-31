@@ -13,14 +13,17 @@ Audio plays files in place from any folder you choose—such as an iCloud Drive 
 # Formatting, architecture lints, warning-free build and unit tests
 ./scripts/check.sh
 
-# Build and install ~/Applications/Audio Dev.app from this checkout
+# Build and install /Applications/Audio Dev.app from this checkout
 ./scripts/install-dev.sh
 
 # Build, notarize, tag and publish to GitHub Releases
 ./scripts/release.sh 0.1.0
 
-# Install or update ~/Applications/Audio.app from the latest release
+# Install or update /Applications/Audio.app from the latest release
 ./scripts/install.sh
+
+# Or into ~/Applications, for a Mac where /Applications is managed
+./scripts/install-user.sh
 
 # Or on a Mac without a checkout:
 gh api repos/okbytes/audio-macos/contents/scripts/install.sh \
