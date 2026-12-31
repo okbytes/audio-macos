@@ -1,6 +1,6 @@
 # Audio (macOS)
 
-Audio plays files in place from any folder you choose—such as an iCloud Drive folder synced with `audio-ios`, a Google Drive folder, or a local directory. Each top-level subfolder becomes a playlist in the sidebar, and Audio never copies or imports your files.
+Audio plays files in place from any folder you choose—such as an iCloud Drive folder synced with `audio-ios`, a Google Drive folder, or a local directory. Each top-level subfolder appears under Folders in the sidebar, and Audio never copies or imports your files.
 
 ## Build and Run
 

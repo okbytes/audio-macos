@@ -14,7 +14,7 @@ struct TrackListView: View {
     @State private var covers: [CGImage] = []
     @State private var scroll = HeaderScroll()
 
-    /// All Tracks and Loose Files keep a text-only header even when some of their files have covers.
+    /// All Files and Loose Files keep a text-only header even when some of their files have covers.
     private var showsCoverArtwork: Bool {
         if case .folder = playlist.id {
             return playlist.hasArtwork

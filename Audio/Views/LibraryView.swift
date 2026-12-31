@@ -157,10 +157,10 @@ struct LibraryView: View {
                 .safeAreaBar(edge: .bottom, spacing: 0) {
                     bottomOverlay
                 }
-                .navigationTitle(library.name(of: app.selectedDestination))
                 // The list header already shows the name, so the toolbar repeats it only once that scrolls
-                // away. Use the system title: a custom item loses the toolbar's frosted scroll edge.
-                .toolbar(removing: app.showCompactTitle ? nil : .title)
+                // away. Use the system title: a custom item loses the toolbar's frosted scroll edge. Leave it
+                // empty rather than removing it: with a hidden title, clicking Filter fades out the whole list.
+                .navigationTitle(app.showCompactTitle ? library.name(of: app.selectedDestination) : "")
                 .toolbar {
                     ToolbarSpacer(.flexible)
                     DefaultToolbarItem(kind: .search, placement: .automatic)

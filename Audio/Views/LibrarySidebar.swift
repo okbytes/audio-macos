@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Native Liquid Glass NavigationSplitView sidebar showing Library destinations, folder playlists,
+/// Native Liquid Glass NavigationSplitView sidebar showing Library destinations, folders,
 /// and a persistent bottom folder menu naming the active folder.
 struct LibrarySidebar: View {
     @Environment(AppModel.self) private var app
@@ -20,7 +20,7 @@ struct LibrarySidebar: View {
         ) {
             Section("Library") {
                 SidebarDestinationRow(
-                    title: "All Tracks",
+                    title: "All Files",
                     systemImage: "music.note.list",
                     isSelected: app.selectedDestination == .all,
                     isCurrentPlaylist: player.playlistID == .all,
@@ -41,7 +41,7 @@ struct LibrarySidebar: View {
             }
 
             if !library.folderPlaylists.isEmpty {
-                Section("Playlists") {
+                Section("Folders") {
                     ForEach(library.folderPlaylists) { playlist in
                         let name = library.name(of: playlist.id)
                         SidebarDestinationRow(

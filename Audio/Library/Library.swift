@@ -77,7 +77,7 @@ final class Library {
     }
 
     /// Loose Files only appears as a separate sidebar destination when subfolder playlists also exist;
-    /// otherwise it would duplicate All Tracks.
+    /// otherwise it would duplicate All Files.
     var showsLooseDestination: Bool {
         loosePlaylist != nil && !folderPlaylists.isEmpty
     }
@@ -124,7 +124,7 @@ final class Library {
 
     func name(of id: Playlist.ID) -> String {
         switch id {
-        case .all: "All Tracks"
+        case .all: "All Files"
         case .loose: "Loose Files"
         case .folder(let name): name
         }
