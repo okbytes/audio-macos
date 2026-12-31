@@ -31,4 +31,4 @@ Releases notarize with the App Store Connect Team API key in `~/.config/apple-no
 
 ## License
 
-AGPL-3.0-or-later. See [LICENSE](LICENSE).
+AGPL-3.0-or-later. See [LICENSE](LICENSE). `scripts/verify-signature.sh` is derived from [Tinycast](https://github.com/okbytes/tinycast), Copyright (C) 2026 Abue Ammar, modified 2026-12-31.
