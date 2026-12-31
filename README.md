@@ -2,18 +2,29 @@
 
 Audio plays files in place from any folder you choose—such as an iCloud Drive folder synced with `audio-ios`, a Google Drive folder, or a local directory. Each top-level subfolder appears under Folders in the sidebar, and Audio never copies or imports your files.
 
-## Build and Run
+## Requirements
 
-Install Xcode with the macOS 27 SDK and XcodeGen (`brew install xcodegen`). Copy `Local.xcconfig.example` to `Local.xcconfig` and set your Apple Developer Team ID.
+- An Apple silicon Mac running macOS 27 or later.
+- To build from source: Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`), and an Apple Development certificate. For another team, change `DEVELOPMENT_TEAM` in `project.yml`.
 
-- Run all checks (strict formatting, static architecture lints, warning-free build, and unit tests):
+## Build, test and release
 
-  ```sh
-  scripts/check.sh
-  ```
+```sh
+# Formatting, architecture lints, warning-free build and unit tests
+./scripts/check.sh
 
-- Build and launch the Debug app (`Audio Dev`):
+# Build and install ~/Applications/Audio Dev.app from this checkout
+./scripts/install-dev.sh
 
-  ```sh
-  scripts/run.sh
-  ```
+# Build, notarize, tag and publish to GitHub Releases
+./scripts/release.sh 0.1.0
+
+# Install or update ~/Applications/Audio.app from the latest release
+./scripts/install.sh
+
+# Or on a Mac without a checkout:
+gh api repos/okbytes/audio-macos/contents/scripts/install.sh \
+  -H "Accept: application/vnd.github.raw" | bash
+```
+
+Releases notarize with the App Store Connect Team API key in `~/.config/apple-notary/config`. The repo is private, so installing needs `gh` signed in to an account that can read it.

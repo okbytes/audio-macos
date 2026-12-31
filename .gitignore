@@ -10,7 +10,7 @@ DerivedData/
 *.dSYM
 *.dSYM.zip
 
-# Local signing settings (see Local.xcconfig.example)
+# Old local signing settings; project.yml holds the team now
 Local.xcconfig
 
 # Build and working notes

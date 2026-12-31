@@ -1,4 +1,0 @@
-// Copy this file to Local.xcconfig (gitignored) and set your Apple Developer Team ID.
-// Find it in Xcode -> Settings -> Accounts -> select your team (the 10-character ID),
-// or at developer.apple.com/account under Membership details.
-DEVELOPMENT_TEAM = ABCDE12345

@@ -6,27 +6,32 @@ options:
   createIntermediateGroups: true
   groupSortPosition: top
 
-# Local.xcconfig holds DEVELOPMENT_TEAM and is gitignored; see Local.xcconfig.example.
-configFiles:
-  Debug: Audio.xcconfig
-  Release: Audio.xcconfig
-
 settings:
   base:
-    MARKETING_VERSION: "1.0"
+    MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
     ARCHS: arm64
     SWIFT_VERSION: "6.0"
     SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
     SWIFT_APPROACHABLE_CONCURRENCY: YES
-    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: P4RDBS9676
+    CODE_SIGN_STYLE: Manual
+    # Stable team signing keeps macOS folder access grants intact across rebuilds.
+    CODE_SIGN_IDENTITY: "Apple Development"
     AUDIO_BUNDLE_IDENTIFIER: com.okbytes.Audio
     COMBINE_HIDPI_IMAGES: YES
   configs:
     Debug:
       AUDIO_BUNDLE_IDENTIFIER: com.okbytes.Audio.dev
     Release:
+      # Notarization requires Developer ID signing, a secure timestamp, and Hardened Runtime.
+      CODE_SIGN_IDENTITY: "Developer ID Application"
+      OTHER_CODE_SIGN_FLAGS: "--timestamp"
       ENABLE_HARDENED_RUNTIME: YES
+      DEPLOYMENT_POSTPROCESSING: YES
+      STRIP_INSTALLED_PRODUCT: YES
+      STRIP_SWIFT_SYMBOLS: YES
+      DEAD_CODE_STRIPPING: YES
 
 targets:
   Audio:
